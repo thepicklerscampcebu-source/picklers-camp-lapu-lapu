@@ -963,42 +963,40 @@
 
   
   function getPricingTable(selectedDate) {
+
+    // Get today's date (local timezone)
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
   
-    // Normalize selected date
+    // Get selected booking date
     const bookingDate = new Date(selectedDate + "T00:00:00");
   
     // Special pricing period
-    const specialStart = new Date("2026-12-15T00:00:00");
-    const specialEnd = new Date("2027-02-01T00:00:00");
+    const specialStart = new Date(2026, 11, 15); // Dec. 15, 2026
+    const specialEnd = new Date(2027, 1, 1);     // Feb. 1, 2027 (exclusive)
   
-    // Apply special rates from Dec. 15, 2026
-    // until Jan. 31, 2027 (inclusive)
-    if (
+    // Check if BOTH today and booking date are within the special period
+    const specialRateActive =
+      today >= specialStart &&
+      today < specialEnd &&
       bookingDate >= specialStart &&
-      bookingDate < specialEnd
-    ) {
+      bookingDate < specialEnd;
   
+    if (specialRateActive) {
       return {
-  
         weekdayLow: 400,
         weekdayHigh: 450,
         weekend: 450
-  
       };
-  
     }
   
-    // Regular rates outside the special period
+    // Normal pricing
     return {
-  
       weekdayLow: 480,
       weekdayHigh: 500,
       weekend: 500
-  
     };
-  
   }
-
   
   
   function getRate(hour) {
