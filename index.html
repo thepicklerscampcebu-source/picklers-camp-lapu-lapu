@@ -964,52 +964,6 @@
   
   function getPricingTable(selectedDate) {
 
-    // Get today's date (local timezone)
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-  
-    // Get selected booking date
-    const bookingDate = new Date(selectedDate + "T00:00:00");
-  
-    // Special pricing period
-    const specialStart = new Date(2026, 11, 15); // Dec. 15, 2026
-    const specialEnd = new Date(2027, 1, 1);     // Feb. 1, 2027 (exclusive)
-  
-    // Check if BOTH today and booking date are within the special period
-    const specialRateActive =
-      today >= specialStart &&
-      today < specialEnd &&
-      bookingDate >= specialStart &&
-      bookingDate < specialEnd;
-  
-    if (specialRateActive) {
-      return {
-        weekdayLow: 400,
-        weekdayHigh: 450,
-        weekend: 450
-      };
-    }
-  
-    // Normal pricing
-    return {
-      weekdayLow: 480,
-      weekdayHigh: 500,
-      weekend: 500
-    };
-  }
-  
-  
-  function getRate(hour) {
-  
-    const selectedDate = document.getElementById("date").value;
-  
-    if (!selectedDate) return 0;
-  
-    const rates = getPricingTable(selectedDate);
-  
-    const weekend = isWeekend(selectedDate, hour);
-  
-    // Check whether the special pricing period is active
     const today = new Date();
     today.setHours(0, 0, 0, 0);
   
@@ -1024,9 +978,60 @@
       bookingDate >= specialStart &&
       bookingDate < specialEnd;
   
-    // Determine weekday high-rate schedule
+    if (specialRateActive) {
+      return {
+        weekdayLow: 400,
+        weekdayHigh: 450,
+        weekend: 450,
+        weekdayLateNight: 350,
+        weekendLateNight: 400
+      };
+    }
+  
+    // Normal pricing
+    return {
+      weekdayLow: 480,
+      weekdayHigh: 500,
+      weekend: 500
+    };
+  }
+  
+  
+  function getRate(hour) {
+
+    const selectedDate = document.getElementById("date").value;
+  
+    if (!selectedDate) return 0;
+  
+    const rates = getPricingTable(selectedDate);
+  
+    const weekend = isWeekend(selectedDate, hour);
+  
+    // Check whether special pricing is active
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+  
+    const bookingDate = new Date(selectedDate + "T00:00:00");
+  
+    const specialStart = new Date(2026, 11, 15);
+    const specialEnd = new Date(2027, 1, 1);
+  
+    const specialRateActive =
+      today >= specialStart &&
+      today < specialEnd &&
+      bookingDate >= specialStart &&
+      bookingDate < specialEnd;
+  
+    // Special late-night pricing: 12 MN–3 AM
+    if (specialRateActive && hour >= 0 && hour <= 2) {
+      return weekend
+        ? rates.weekendLateNight
+        : rates.weekdayLateNight;
+    }
+  
+    // Determine high-rate schedule
     const highRate = specialRateActive
-      ? (hour >= 17 || hour <= 2)
+      ? hour >= 17
       : (hour >= 15 || hour <= 2);
   
     if (weekend) {
